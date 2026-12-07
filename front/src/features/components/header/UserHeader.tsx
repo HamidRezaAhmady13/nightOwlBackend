@@ -39,7 +39,7 @@ export const UserHeader = ({
             <Button
               size={"sm"}
               height={"sm"}
-              label="Update tour profile"
+              label="Update your profile"
               onClick={() => router.push(`/users/${username}/edit`)}
             />
           )}

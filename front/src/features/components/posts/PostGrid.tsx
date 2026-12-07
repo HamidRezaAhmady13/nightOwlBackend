@@ -1,18 +1,13 @@
 import { useState } from "react";
 import PostTile from "./PostTile";
-import Spinner from "../shared/Spinner";
 import Button from "../shared/Button";
-import { useRouter } from "next/navigation";
 import { useProfilePosts } from "@/features/hooks/useProfilePosts";
 import { createSlug } from "@/features/lib/seo";
-// import Link from "next/link";
 
 export default function PostsGrid({ username }: { username?: string }) {
   const [limit] = useState(6);
   const { items, loading, error, hasMore, loadMore, reload, reset } =
     useProfilePosts({ limit, username });
-
-  const router = useRouter();
 
   if (loading) return <div className="p-lg">{null}</div>;
 

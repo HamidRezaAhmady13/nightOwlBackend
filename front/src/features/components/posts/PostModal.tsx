@@ -1,11 +1,9 @@
 "use client";
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import ReactDOM from "react-dom";
-// import { useClickOutside } from "@/app/(protected)/hooks/useClickOutside";
 import { usePathname } from "next/navigation";
 import { useModalStack } from "@/features/hooks/useModalStack";
 import { useClickOutside } from "@/features/hooks/useClickOutside";
-// import { useModalStack } from "@/app/(protected)/hooks/useModalStack";
 
 type ModalProps = {
   children: React.ReactNode;
@@ -131,13 +129,9 @@ export default function PostModal({
           className="flex items-center justify-center "
           style={{
             flex: "1 1 auto",
-            // display: "flex",
-            // flexDirection: "column",
             overflow: "hidden",
             minHeight: 0,
             padding: "0 16px 16px 16px",
-            // alignItems: "stretch",
-            // justifyContent: "flex-center",
           }}
         >
           {/* children should be a PostShell or Post component that fills this area */}
@@ -150,64 +144,3 @@ export default function PostModal({
   if (typeof window === "undefined") return null;
   return ReactDOM.createPortal(modal, document.body);
 }
-
-//
-// <div
-//       ref={dialogRef}
-//       role="dialog"
-//       aria-label={ariaLabel}
-//       onPointerDown={(e) => e.stopPropagation()}
-//       className="relative z-10 w-full max-w-4xl u-bg-deep rounded-md shadow-lg"
-//       style={{
-//         maxHeight: "100vh",
-//         minHeight: "95vh",
-//         display: "flex",
-//         flexDirection: "column",
-//       }}
-//     >
-//       <div
-//         className="p-md"
-//         style={{
-//           display: "flex",
-//           flexDirection: "column",
-//           height: "100%",
-//           gap: 12,
-//         }}
-//       >
-//         <div style={{ position: "relative", zIndex: 20 }}>
-//           <button
-//             aria-label="Close"
-//             onClick={onClose}
-//             className="absolute right-md top-md rounded p-xs u-text-lg u-text-secondary-soft focus:outline-none"
-//           >
-//             ✕
-//           </button>
-//           {/* optional header insertion point */}
-//         </div>
-
-//         <div
-//           className="px-md"
-//           style={{
-//             flex: 1,
-//             overflow: "hidden", // media area will manage its scroll
-//             display: "flex",
-//             justifyContent: "center",
-//             alignItems: "center",
-//             minHeight: 0,
-//           }}
-//         >
-//           <div
-//             style={{
-//               width: "100%",
-//               height: "100%",
-//               display: "flex",
-//               justifyContent: "center",
-//               alignItems: "center",
-//               minHeight: 0,
-//             }}
-//           >
-//             {children}
-//           </div>
-//         </div>
-//       </div>
-//     </div>

@@ -85,7 +85,8 @@ iterable enumarable
 libuv
 
  
-
+ 
+ 
  ==============================
 
 
@@ -126,3 +127,17 @@ libuv
  4.---11-------------------------------------------
  5.13----------------------------------------------
  6.------------------------------------------------
+
+ =========================
+
+tor exit node for gerany and gemini
+32F0A019C71C26876ECAE355DD8415A355A86920
+
+
+==============
+
+Distributed systems, event-driven architecture, and message queues (RabbitMQ, Redis streams, Kafka concepts).
+
+Advanced PostgreSQL: indexing strategies, query execution plans, partitioning, and handling high-concurrency race conditions.
+
+Microservices vs. modular monoliths in NestJS

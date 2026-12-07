@@ -1,9 +1,6 @@
-// PostDetailModal.tsx
 "use client";
 
 import PostShell from "./PostShell";
-import Spinner from "../shared/Spinner";
-// import { usePostQuery } from "@/app/(protected)/hooks/usePosts";
 import PostModal from "./PostModal";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

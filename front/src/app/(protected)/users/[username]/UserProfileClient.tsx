@@ -36,8 +36,7 @@ export default function UserProfileClient() {
   const refreshKey = searchParams.get("refresh") || "";
   const decodedUsername = decodeSafe(username);
 
-  if (!decodedUsername) return <p>User not found.</p>;
-
+  if (!decodedUsername) return <p className="mt-40">User not found.</p>;
   const currentUser = useUserStore((s) => s.user);
 
   const { data: profileUser, isLoading } = useQuery({

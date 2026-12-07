@@ -9,12 +9,15 @@ module.exports = {
   ],
   theme: {
     extend: {
-      fontSize: {
-        keyframes: {
-          shimmer: {
-            "100%": { transform: "translateX(100%)" },
-          },
+      keyframes: {
+        shimmer: {
+          "100%": { transform: "translateX(100%)" },
         },
+      },
+      animation: {
+        shimmer: "shimmer 2s infinite",
+      },
+      fontSize: {
         xxs: ["0.8rem", { lineHeight: "1.2rem" }], // 12px
         xs: ["1.2rem", { lineHeight: "1.4rem" }], // 12px
         sm: ["1.4rem", { lineHeight: "1.6rem" }], // 14px

@@ -4,10 +4,13 @@ const nextConfig: NextConfig = {
   // reactStrictMode: false,
   // eslint: { ignoreDuringBuilds: true },
   outputFileTracingRoot: __dirname,
+  allowedDevOrigins: ["127.0.0.1", "hamidreza-ahmadi.sbs"],
+
   experimental: {
     serverActions: {
       bodySizeLimit: "1mb",
-      allowedOrigins: ["*"],
+      allowedOrigins: ["https://hamidreza-ahmadi.sbs", "127.0.0.1"],
+      // allowedDevOrigins: ["127.0.0.1"],
     },
   },
   images: {

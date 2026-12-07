@@ -1,5 +1,3 @@
-// NotificationButton.tsx
-import React from "react";
 import { AiOutlineBell, AiFillBell } from "react-icons/ai";
 import clsx from "clsx";
 import Link from "next/link";
