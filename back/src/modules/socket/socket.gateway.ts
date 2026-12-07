@@ -57,6 +57,7 @@ export class SocketGateway
       client.data.tokenJti = payload.jti;
 
       client.join(`user:${client.data.userId}`);
+      client.join(`jti:${client.data.tokenJti}`);
       this.socketSvc.registerSocket(client);
 
       this.logger.log(`Client ${client.id} joined user:${client.data.userId}`);

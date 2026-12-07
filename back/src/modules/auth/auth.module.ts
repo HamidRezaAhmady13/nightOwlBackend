@@ -27,7 +27,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [ConfigService],
       useFactory: async (cs: ConfigService) => ({
         secret: cs.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '10h' },
+        signOptions: {
+          //  expiresIn: '15m'
+          expiresIn:
+            parseInt(cs.get<string>('ACCESS_TTL_MS') || '900000') / 1000,
+        },
       }),
     }),
     PassportModule.register({ defaultStrategy: 'jwt' }),

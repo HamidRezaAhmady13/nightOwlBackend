@@ -126,6 +126,6 @@ export class PostController {
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async deletePostById(@Param('id') id: string, @CurrentUser() user: User) {
-    await this.postService.deletePost(id, user.id);
+    return this.postService.deletePost(id, user.id);
   }
 }

@@ -29,36 +29,36 @@ export class OptionalJwtAuthGuard extends AuthGuard('jwt') {
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-  private static lastLog = new Map<string, number>();
+  // private static lastLog = new Map<string, number>();
 
-  async canActivate(context: ExecutionContext) {
-    try {
-      const req = context.switchToHttp().getRequest();
+  // async canActivate(context: ExecutionContext) {
+  //   try {
+  //     const req = context.switchToHttp().getRequest();
 
-      const authHeader = req.headers?.authorization as string | undefined;
-      const accessCookie = req.cookies?.access as string | undefined;
+  //     const authHeader = req.headers?.authorization as string | undefined;
+  //     const accessCookie = req.cookies?.access as string | undefined;
 
-      const tokenVal = authHeader
-        ? authHeader.replace(/^Bearer\s+/i, '')
-        : accessCookie;
-      if (tokenVal) {
-        const prefix = tokenVal.slice(0, 10);
-        const key = `tok:${prefix}`;
-        const now = Date.now();
-        const last = JwtAuthGuard.lastLog.get(key) ?? 0;
-        if (now - last > 10_000) {
-          JwtAuthGuard.lastLog.set(key, now);
-        }
-      }
-    } catch (e) {}
-    return super.canActivate(context as any) as Promise<boolean>;
-  }
+  //     const tokenVal = authHeader
+  //       ? authHeader.replace(/^Bearer\s+/i, '')
+  //       : accessCookie;
+  //     if (tokenVal) {
+  //       const prefix = tokenVal.slice(0, 10);
+  //       const key = `tok:${prefix}`;
+  //       const now = Date.now();
+  //       const last = JwtAuthGuard.lastLog.get(key) ?? 0;
+  //       if (now - last > 10_000) {
+  //         JwtAuthGuard.lastLog.set(key, now);
+  //       }
+  //     }
+  //   } catch (e) {}
+  //   return super.canActivate(context as any) as Promise<boolean>;
+  // }
 
   handleRequest(err, user, info) {
     const infoMsg = info ? (info.message ?? String(info)) : 'no-info';
     const key = infoMsg;
     const now = Date.now();
-    const last = JwtAuthGuard.lastLog.get(key) ?? 0;
+    // const last = JwtAuthGuard.lastLog.get(key) ?? 0;
 
     if (!user) {
       let customMsg = infoMsg;
@@ -69,9 +69,9 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       throw new UnauthorizedException({ message: customMsg, code: customMsg });
     }
 
-    if (now - (JwtAuthGuard.lastLog.get('success') ?? 0) > 60_000) {
-      JwtAuthGuard.lastLog.set('success', now);
-    }
+    // if (now - (JwtAuthGuard.lastLog.get('success') ?? 0) > 60_000) {
+    //   JwtAuthGuard.lastLog.set('success', now);
+    // }
 
     return user;
   }

@@ -6,7 +6,11 @@ import { NotificationService } from '@/modules/notifications/notification.servic
 import { Post } from '@/modules/post/entity/posts.entity';
 import { SocketService } from '@/modules/socket/socket.service';
 import { User } from '@/modules/user/entity/user.entity';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -140,8 +144,8 @@ export class CommentService {
       relations: ['author'],
     });
     if (!comment) throw new NotFoundException('Comment not found');
-    if (comment.author.id !== userId) throw new Error('Not authorized');
-
+    if (comment.author.id !== userId)
+      throw new ForbiddenException('You can only delete your own comments');
     comment.text = text;
     return this.commentRepo.save(comment);
   }

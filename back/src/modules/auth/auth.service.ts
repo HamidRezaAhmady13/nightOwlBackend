@@ -123,11 +123,7 @@ export class AuthService {
     const user = await this.userService.findByEmailWithPassword(email);
     if (!user || !user.password)
       throw new UnauthorizedException('Invalid credentials');
-    // const isMatch = await bcrypt.compare(password, user.password);
 
-    if (!user) throw new UnauthorizedException('Invalid credentials');
-    if (!password || !user?.password)
-      throw new UnauthorizedException('Invalid credentials');
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) throw new UnauthorizedException('Invalid credentials');
     return this.createTokens(user.id);
