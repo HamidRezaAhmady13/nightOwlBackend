@@ -17,7 +17,6 @@ import { useRouter } from "next/navigation";
 import { showSimpleToast } from "./ntfToast";
 import { toNotification } from "@/features/utils/dateUtils";
 import { queryKeys } from "../utils/queryKeys";
-import { fetchUserById } from "../lib/api";
 
 type SocketContextValue = { socket: Socket | null; connected: boolean };
 const SocketContext = createContext<SocketContextValue>({
@@ -28,7 +27,7 @@ export const useSocket = () => useContext(SocketContext);
 
 export default function SocketProvider({
   children,
-  url = process.env.NEXT_PUBLIC_SOCKET_URL || "https://127.0.0.1:3001",
+  url = process.env.NEXT_PUBLIC_SOCKET_URL || "http://127.0.0.1:3001",
   userId,
 }: {
   children: React.ReactNode;

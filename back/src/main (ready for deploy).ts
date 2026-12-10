@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(cookieParser());
 
-  const allowedOrigins = (process.env.CORS_ORIGINS || 'https://127.0.0.1:3000')
+  const allowedOrigins = (process.env.CORS_ORIGINS || 'http://127.0.0.1:3000')
     .split(',')
     .map((s) => s.trim());
   app.enableCors({

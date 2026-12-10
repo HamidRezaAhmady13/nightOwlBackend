@@ -1,11 +1,11 @@
 "use client";
-import { createContext, useContext, useEffect } from "react";
+
+import { createContext, useContext, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter } from "next/navigation";
 import { queryKeys } from "../utils/queryKeys";
 import api from "../lib/api";
 import { User } from "../types";
-
-import { usePathname, useRouter } from "next/navigation";
 import { useUserStore } from "../store/userStore";
 
 type AuthContextValue = {
@@ -15,6 +15,44 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const EXACT_PUBLIC_PATHS = new Set([
+  "/login",
+  "/signup",
+  "/auth/callback",
+  "/about",
+  "/about-us",
+  "/feed",
+]);
+
+function isPublicRoute(pathname: string): boolean {
+  if (EXACT_PUBLIC_PATHS.has(pathname)) {
+    return true;
+  }
+
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length === 0) return false;
+  // console.log(segments);
+
+  const [first] = segments;
+  // console.log(first);
+
+  if (first === "feed" || first === "about-us") {
+    return true;
+  }
+
+  // Public user profile: /users/[idOrUsername]
+  if (first === "users" && segments.length >= 2) {
+    return true;
+  }
+
+  // Public post page (with or without SEO slug): /post/[id] or /post/[id]/[slug]
+  if (first === "post" && segments.length >= 2) {
+    return true;
+  }
+
+  return false;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -22,6 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setUser = useUserStore((s) => s.setUser);
   const setLoading = useUserStore((s) => s.setLoading);
+
   const {
     data: user,
     isLoading,
@@ -31,8 +70,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     queryFn: async () => {
       try {
         const res = await api.get<User>("/users/me");
-        return res.data;
+        return res.data ?? null;
       } catch {
+        // Treat unauthenticated/failed session check cleanly as logged-out user
         return null;
       }
     },
@@ -40,57 +80,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     retry: false,
   });
 
-  // mirror into Zustand
+  const resolvedUser = user ?? null;
+
+  // Keep Zustand store in sync with React Query auth state
   useEffect(() => {
-    if (user !== undefined) {
-      setUser(user);
-      setLoading(false);
+    setLoading(isLoading);
+    if (!isLoading) {
+      setUser(resolvedUser);
     }
-  }, [user]);
+  }, [isLoading, resolvedUser, setUser, setLoading]);
 
   useEffect(() => {
     if (error) {
       setUser(null);
       setLoading(false);
     }
-  }, [error]);
+  }, [error, setUser, setLoading]);
 
+  // Re-fetch current user when auth state changes
   useEffect(() => {
-    const handleAuthChange = () =>
+    if (typeof window === "undefined") return;
+
+    const handleAuthChange = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.current() });
+    };
+
     window.addEventListener("token-changed", handleAuthChange);
     return () => window.removeEventListener("token-changed", handleAuthChange);
   }, [queryClient]);
 
+  const publicPath = useMemo(() => isPublicRoute(pathname), [pathname]);
+
+  // Redirect unauthenticated visitors only on non-public routes
   useEffect(() => {
-    const exactPublicPaths = [
-      "/login",
-      "/signup",
-      "/auth/callback",
-      "/about",
-      "/feed",
-    ];
-    const isExactPublic = exactPublicPaths.includes(pathname);
-    const segments = pathname.split("/").filter(Boolean);
-    const isPublicProfile = segments.length === 2 && segments[0] === "users";
-    const isPublicPost =
-      (segments.length === 3 || segments.length === 2) &&
-      segments[0] === "post";
-
-    const isPublicPath =
-      isExactPublic ||
-      isPublicProfile ||
-      isPublicPost ||
-      pathname.split("/")[1] === "about-us" ||
-      pathname.split("/")[1] === "feed";
-
-    if (!isLoading && !user && !isPublicPath) {
+    if (!isLoading && !resolvedUser && !publicPath) {
       router.replace("/login");
     }
-  }, [user, isLoading, pathname, router]);
+  }, [isLoading, resolvedUser, publicPath, router]);
 
+  // console.log(publicPath, "Asdasdawer");
   return (
-    <AuthContext.Provider value={{ user: user ?? null, isLoading }}>
+    <AuthContext.Provider value={{ user: resolvedUser, isLoading }}>
       {children}
     </AuthContext.Provider>
   );
@@ -98,7 +128,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useCurrentUser() {
   const ctx = useContext(AuthContext);
-  if (!ctx)
+  if (!ctx) {
     throw new Error("useCurrentUser must be used inside <AuthProvider>");
+  }
   return ctx;
 }

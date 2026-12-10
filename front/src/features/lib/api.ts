@@ -1,126 +1,147 @@
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://127.0.0.1:3001";
-
-export const BACKEND_BASE = API_URL.replace(/\/api$/, "");
-
-import axios, { AxiosInstance, AxiosError } from "axios";
-import type { InternalAxiosRequestConfig } from "axios";
+import axios, {
+  AxiosInstance,
+  AxiosError,
+  InternalAxiosRequestConfig,
+} from "axios";
 import {
   clearRefreshInterval,
   startRefreshInterval,
 } from "../utils/startRefreshInterval";
-import { User } from "../types";
+
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:3001";
+
+export const BACKEND_BASE = API_URL.replace(/\/api$/, "");
+
 type BackendErrorData = {
   code?: string;
   message?: string | string[];
   error?: string;
 };
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+};
+
 const isAuthEndpoint = (url?: string) =>
   !!url &&
   (url.includes("/auth/signin") ||
     url.includes("/auth/signup") ||
     url.includes("/auth/refresh"));
 
-export async function fetchUserById(userId: string): Promise<User> {
-  const response = await api.get<User>(`/users/${userId}`);
-  return response.data;
-}
+const isMutationMethod = (method?: string) =>
+  !!method && ["post", "patch", "put", "delete"].includes(method.toLowerCase());
 
-function getCookie(name: string): string | null {
-  const match = document.cookie.match(
-    new RegExp("(?:^|; )" + name + "=([^;]*)"),
-  );
-  return match ? decodeURIComponent(match[1]) : null;
+function dispatchLoginPromptIfMutation(config?: RetryableRequestConfig) {
+  if (typeof window !== "undefined" && isMutationMethod(config?.method)) {
+    window.dispatchEvent(new CustomEvent("require-login-prompt"));
+  }
 }
 
 export const api: AxiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: API_URL,
   withCredentials: true,
 });
+
+export function clearAuthHeader() {
+  delete api.defaults.headers.common["Authorization"];
+  clearRefreshInterval();
+}
 
 export async function doRefresh(): Promise<string> {
   const res = await api.post("/auth/refresh");
 
-  if (res.status !== 200 && res.status !== 201)
+  if (res.status !== 200 && res.status !== 201) {
     throw new Error("refresh-failed");
+  }
 
   const access = res.data?.access_token || res.data?.access || res.data?.token;
-  if (!access) throw new Error("no-access-token");
+  if (!access) {
+    throw new Error("no-access-token");
+  }
 
   api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
   clearRefreshInterval();
   startRefreshInterval();
   return access;
 }
+
 let refreshing: Promise<string> | null = null;
+
 type QueueItem = {
-  resolve: (value: any) => void;
-  reject: (reason?: any) => void;
+  resolve: (token: string) => void;
+  reject: (err: unknown) => void;
 };
+
 let requestQueue: QueueItem[] = [];
+
+function resolveQueue(error: unknown, token: string | null) {
+  for (const item of requestQueue) {
+    if (error) {
+      item.reject(error);
+    } else if (token) {
+      item.resolve(token);
+    }
+  }
+  requestQueue = [];
+}
+
+async function retryWithRefreshedToken(
+  originalRequest: RetryableRequestConfig,
+) {
+  if (!refreshing) {
+    const refreshPromise = doRefresh()
+      .then((newToken) => {
+        resolveQueue(null, newToken);
+        return newToken;
+      })
+      .catch((refreshErr) => {
+        resolveQueue(refreshErr, null);
+        dispatchLoginPromptIfMutation(originalRequest);
+        throw refreshErr;
+      })
+      .finally(() => {
+        refreshing = null;
+      });
+
+    // Avoid an unhandled rejection warning on refreshPromise itself; queued callers handle their own rejection
+    refreshPromise.catch(() => {});
+    refreshing = refreshPromise;
+  }
+
+  const newToken = await new Promise<string>((resolve, reject) => {
+    requestQueue.push({ resolve, reject });
+  });
+
+  originalRequest.headers = originalRequest.headers || {};
+  originalRequest.headers.Authorization = `Bearer ${newToken}`;
+
+  return api(originalRequest);
+}
 
 api.interceptors.response.use(
   (res) => res,
-  async (err: AxiosError) => {
-    const originalRequest = err.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
+  async (err: AxiosError<BackendErrorData>) => {
+    const originalRequest = err.config as RetryableRequestConfig | undefined;
+    const status = err.response?.status;
+    const url = originalRequest?.url;
 
-    // Don't refresh for auth endpoints
-    if (
-      originalRequest.url?.includes("/auth/refresh") ||
-      isAuthEndpoint(originalRequest.url)
-    ) {
+    if (!originalRequest) {
       return Promise.reject(err);
     }
 
-    // Only handle 401
-    if (err.response?.status !== 401) {
+    if (status !== 401 || isAuthEndpoint(url)) {
       return Promise.reject(err);
     }
 
-    // Already retried once? reject
     if (originalRequest._retry) {
-      const method = originalRequest.method?.toLowerCase();
-      if (["post", "patch", "put", "delete"].includes(method || "")) {
-        window.dispatchEvent(new CustomEvent("require-login-prompt"));
-      }
+      dispatchLoginPromptIfMutation(originalRequest);
       return Promise.reject(err);
     }
 
     originalRequest._retry = true;
-
-    if (!refreshing) {
-      refreshing = doRefresh()
-        .then((token) => {
-          requestQueue.forEach((item) => item.resolve(token));
-          requestQueue = [];
-          return token;
-        })
-        .catch((refreshErr) => {
-          requestQueue.forEach((item) => item.reject(refreshErr));
-          requestQueue = [];
-          const method = originalRequest.method?.toLowerCase();
-          if (["post", "patch", "put", "delete"].includes(method || "")) {
-            window.dispatchEvent(new CustomEvent("require-login-prompt"));
-          }
-          throw refreshErr;
-        })
-        .finally(() => {
-          refreshing = null;
-        });
-    }
-
-    return new Promise<any>((resolve, reject) => {
-      requestQueue.push({
-        resolve: (token: string) => {
-          originalRequest.headers = originalRequest.headers || {};
-          originalRequest.headers["Authorization"] = `Bearer ${token}`;
-          resolve(api(originalRequest));
-        },
-        reject: (reason: any) => reject(reason),
-      });
-    });
+    return retryWithRefreshedToken(originalRequest);
   },
 );
+
 export default api;

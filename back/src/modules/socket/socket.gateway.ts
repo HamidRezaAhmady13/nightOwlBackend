@@ -15,7 +15,7 @@ import { Server, Socket } from 'socket.io';
 @WebSocketGateway({
   path: '/socket.io',
   cors: {
-    origin: ['https://127.0.0.1:3000', 'https://hamidreza-ahmadi.sbs'],
+    origin: ['http://127.0.0.1:3000', 'https://hamidreza-ahmadi.sbs'],
     credentials: true,
   },
 })

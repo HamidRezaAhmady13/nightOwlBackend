@@ -4,7 +4,7 @@ import AvatarImage from "../shared/AvatarImage";
 import React, { useEffect, useState } from "react";
 import { getUserbyId } from "@/features/lib/getMeAndUsers";
 
-import api, { BACKEND_BASE } from "@/features/lib/api";
+import { BACKEND_BASE } from "@/features/lib/api";
 import { User } from "@/features/types";
 
 const NotificationItem = React.memo(function NotificationItem({
