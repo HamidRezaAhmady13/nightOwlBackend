@@ -1,0 +1,89 @@
+[33mcommit c7c8a903dbcf8f31ade52ab1775105126b07f49e[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m)[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Fri Dec 11 02:24:16 2026 +0330
+
+    dec11 after fixing slug
+
+[33mcommit e3ad0ab05dfa640debcf0480878efcf7a7fab34f[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Tue Dec 8 01:15:10 2026 +0330
+
+    dec08 after adding api subdomain on vercel
+
+[33mcommit 9dc1389de2644bc41289d2143e7689b1b16f2b7f[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Tue Dec 8 01:10:28 2026 +0330
+
+    dec08 after adding api subdomain on vercel
+
+[33mcommit 5738a650df36548b545f9b2983ff7982c06bfa51[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Sat Dec 5 04:35:29 2026 +0330
+
+    Trigger Vercel deployment
+
+[33mcommit d0879da7691ef2c25d7263d90e3ad1c4d2ce16cf[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Sat Dec 5 04:21:01 2026 +0330
+
+    Fix production API endpoints
+
+[33mcommit 66342e6a85c12b312715fbaa3293c39e62b562a4[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Tue Sep 22 03:55:55 2026 +0330
+
+    sep22 after removing MW
+
+[33mcommit 5e7547fe0dbdc3f932c156143a62cb84d0517b8c[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Tue Sep 22 01:40:17 2026 +0330
+
+    sep22 after adding MW
+
+[33mcommit 3ac2aeb89a0da452c64341ace1756833560eacb1[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Mon Sep 21 03:41:13 2026 +0330
+
+    sep21 after fixing { on post ssr page
+
+[33mcommit db04b9ef06eee6a053e43b14d46420b3db1a9ce7[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Thu Sep 10 01:49:47 2026 +0330
+
+    deployed fully correct ! at sep10, all are correct adn trying to apply on linkedIn
+
+[33mcommit 14d15da3251ea6d8d6f0191fbe7a271a0aee32da[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Thu Sep 10 01:49:11 2026 +0330
+
+    deployed fully correct ! at sep10, all are correct adn trying to apply on linkedIn
+
+[33mcommit f2b046095ae263ee5d3a43e3fa8e08801218f7fe[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Sun Jun 21 16:55:54 2026 +0330
+
+    Fix: ntf top margin 2026 june21
+
+[33mcommit 1bf3fb4a1cf687ef596d3fe1526c33c11aaf8f37[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Tue May 19 22:13:33 2026 +0330
+
+    2026 may 19 after writing logic of avatar deletion and update post
+
+[33mcommit 12c4bec35864256119e9cb5b31971dd412d66600[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Sat May 16 17:24:31 2026 +0330
+
+    finished after all and ready certainly may16
+
+[33mcommit 55dad1ef6e39af10d574f80a0f069a3ba358a30a[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Fri May 15 14:13:55 2026 +0330
+
+    social is done back and front
+
+[33mcommit 8a4d0748c7499639611d15554441e5f606e7fe0b[m
+Author: hamidNode <hamidRaven13@gmail.com>
+Date:   Sat May 9 19:55:41 2026 +0330
+
+    initial
