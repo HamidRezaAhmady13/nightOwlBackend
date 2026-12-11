@@ -15,23 +15,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       next: { revalidate: 3600 },
     });
 
-    if (!res.ok) {
-      console.error("Sitemap feed fetch failed:", res.status, res.statusText);
-      return staticPages;
-    }
-
-    const data = await res.json();
-    const items = Array.isArray(data?.items) ? data.items : [];
-
-    postPages = items
-      .filter((p: { id?: string }) => Boolean(p?.id))
-      .map((p: { id: string }) => ({
+    if (res.ok) {
+      const data = await res.json();
+      postPages = (data.items ?? []).map((p: { id: string }) => ({
         url: `${siteUrl}/post/${p.id}`,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       }));
-  } catch (err) {
-    console.error("Sitemap feed fetch error:", err);
+    }
+  } catch {
+    // fail silently — still ship static pages
   }
 
   return [...staticPages, ...postPages];
