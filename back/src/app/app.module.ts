@@ -72,7 +72,7 @@ import { AppService } from './app.service';
             Media,
             NotificationEntity,
           ],
-          synchronize: true, //synchronize: true tells TypeORM to automatically alter your database tables to match your entities every time the app starts.
+          synchronize: false, //synchronize: true tells TypeORM to automatically alter your database tables to match your entities every time the app starts.
           autoLoadEntities: true,
         }) as TypeOrmModuleOptions,
     }),
